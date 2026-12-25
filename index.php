@@ -1,9 +1,56 @@
+<?php
+// Zentrale Konfiguration für die Seite
+$config = [
+    'site_title'   => 'TheRealGeo - Webspace',
+    'brand_name'   => 'TheRealGeo',
+    'avatar'       => 'profil.jpg',
+    'hero_title'   => 'Willkommen zurück',
+    'hero_text'    => 'Schau dir das aktuelle Video an und bleib auf dem Laufenden.',
+    'youtube_id'   => 'DEINE_VIDEO_ID',
+    'email'        => 'therealgeoyt@outlook.de',
+    'owner'        => 'Georg Wamser',
+    'linktree'     => 'https://linktr.ee/therealgeo',
+    'news_text'    => 'Exklusives Gratis Probeprojekt sichern.',
+    'copyright_yr' => date('Y'),
+    'partners'     => [
+        [
+            'name'     => 'VHeart',
+            'url'      => 'https://www.youtube.com/@vheartclips',
+            'logo'     => 'vheart.jpg',
+            'fallback' => 'https://www.youtube.com/s/desktop/281f6922/img/avatar_placeholder_dark.png',
+        ],
+    ],
+];
+
+// Optionales Setzen eines serverseitigen Cookies per POST (z. B. vom Cookie-Banner)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cookie_choice'])) {
+    $choice = $_POST['cookie_choice'] === 'all' ? 'all' : 'necessary';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+    setcookie('cookieBoxChoice', $choice, [
+        'expires'  => time() + (60 * 60 * 24 * 365),
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ]);
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['status' => 'ok', 'choice' => $choice]);
+    exit;
+}
+
+function e(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TheRealGeo - Webspace</title>
+    <title><?= e($config['site_title']) ?></title>
     <style>
         /* Modern CSS Reset & Variablen */
         :root {
@@ -29,7 +76,7 @@
             margin: 0;
             padding: 0;
             background-color: var(--bg-primary);
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             color: var(--text-main);
@@ -109,7 +156,7 @@
         }
 
         .hero h1 {
-            font-size: 3rem; /* Größere Schrift für PC */
+            font-size: 3rem;
             font-weight: 800;
             margin-bottom: 12px;
         }
@@ -120,7 +167,7 @@
             margin: 0;
         }
 
-        /* Hauptcontainer - Auf 1200px verbreitert für maximalen PC-Look */
+        /* Hauptcontainer */
         .container {
             max-width: 1200px;
             width: 100%;
@@ -130,10 +177,10 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 35px; /* Angenehmer Abstand zwischen den vertikalen Elementen */
+            gap: 35px;
         }
 
-        /* YouTube Container (Kino-Breite auf PC) */
+        /* YouTube Container */
         .video-wrapper {
             background: var(--glass-bg);
             backdrop-filter: blur(8px);
@@ -224,10 +271,10 @@
             color: var(--text-main);
         }
 
-        /* NEU: NUR diese beiden Blöcke stehen im Grid nebeneinander */
+        /* Untere Grid-Karten */
         .bottom-cards-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr; /* Zwei gleich große Spalten */
+            grid-template-columns: 1fr 1fr;
             gap: 24px;
         }
 
@@ -321,7 +368,7 @@
             max-height: 80vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
             transform: translateY(20px);
             transition: transform 0.3s ease;
         }
@@ -334,7 +381,7 @@
             position: absolute;
             top: 20px;
             right: 20px;
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
             border: none;
             color: #fff;
             font-size: 1.2rem;
@@ -349,7 +396,7 @@
         }
 
         .close-modal:hover {
-            background: rgba(255,255,255,0.15);
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .modal-content h2 {
@@ -454,7 +501,7 @@
             background-color: var(--btn-light-hover);
         }
 
-        /* Responsive Design: Bricht auf Handys sauber untereinander */
+        /* Responsive Design */
         @media (max-width: 768px) {
             .bottom-cards-grid {
                 grid-template-columns: 1fr;
@@ -477,54 +524,61 @@
     <header>
         <div class="header-container">
             <div class="brand-wrapper">
-                <img src="profil.jpg" alt="Logo" class="header-avatar">
-                <div class="logo">TheRealGeo</div>
+                <img src="<?= e($config['avatar']) ?>" alt="Logo" class="header-avatar">
+                <div class="logo"><?= e($config['brand_name']) ?></div>
             </div>
             <button class="nav-btn" onclick="openModal('contactModal')">Kontakt</button>
         </div>
     </header>
 
-    <!-- Willkommen (Oben zentriert) -->
+    <!-- Willkommen -->
     <div class="hero">
-        <h1>Willkommen zurück</h1>
-        <p>Schau dir das aktuelle Video an und bleib auf dem Laufenden.</p>
+        <h1><?= e($config['hero_title']) ?></h1>
+        <p><?= e($config['hero_text']) ?></p>
     </div>
 
-    <!-- Großer, zentraler Container für den vertikalen Ablauf -->
+    <!-- Hauptcontainer -->
     <div class="container">
-        
+
         <!-- 1. Das große Video -->
         <div class="video-wrapper">
             <div class="video-container">
-                <iframe 
-                    src="https://www.youtube-nocookie.com/embed/DEINE_VIDEO_ID" 
-                    title="YouTube video player" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/<?= rawurlencode($config['youtube_id']) ?>"
+                    title="YouTube video player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
                 </iframe>
             </div>
         </div>
 
-        <!-- 2. Die Partner Sektion direkt darunter -->
+        <!-- 2. Partner Sektion -->
         <div class="partners-section">
             <h3>Aktiv bei</h3>
             <div class="partners-grid">
-                <a href="https://www.youtube.com/@vheartclips" target="_blank" class="partner-badge">
-                    <img src="vheart.jpg" alt="VHeart Logo" class="partner-logo" onerror="this.src='https://www.youtube.com/s/desktop/281f6922/img/avatar_placeholder_dark.png'">
-                    <span class="partner-name">VHeart</span>
-                </a>
+                <?php foreach ($config['partners'] as $partner): ?>
+                    <a href="<?= e($partner['url']) ?>" target="_blank" rel="noopener noreferrer" class="partner-badge">
+                        <img
+                            src="<?= e($partner['logo']) ?>"
+                            alt="<?= e($partner['name']) ?> Logo"
+                            class="partner-logo"
+                            onerror="this.src='<?= e($partner['fallback']) ?>'"
+                        >
+                        <span class="partner-name"><?= e($partner['name']) ?></span>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
 
-        <!-- 3. NUR diese beiden Boxen stehen nebeneinander -->
+        <!-- 3. Untere Boxen -->
         <div class="bottom-cards-grid">
             <div class="card">
                 <h3>Meine Socials</h3>
-                <p><a href="https://linktr.ee/therealgeo" target="_blank" style="color: var(--accent); text-decoration: none;">linktr.ee/therealgeo</a></p>
+                <p><a href="<?= e($config['linktree']) ?>" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: none;">linktr.ee/therealgeo</a></p>
             </div>
             <div class="card">
                 <h3>Updates & News</h3>
-                <p>Exklusives Gratis Probeprojekt sichern.</p>
+                <p><?= e($config['news_text']) ?></p>
             </div>
         </div>
 
@@ -536,7 +590,7 @@
             <button onclick="openModal('legalModal')">Kontakt</button>
             <button onclick="openModal('datenschutzModal')">Datenschutz</button>
         </nav>
-        <div>&copy; 2026 Alle Rechte vorbehalten.</div>
+        <div>&copy; <?= e((string) $config['copyright_yr']) ?> Alle Rechte vorbehalten.</div>
     </footer>
 
     <!-- POP-UP: DIREKTKONTAKT -->
@@ -545,12 +599,12 @@
             <button class="close-modal" onclick="closeModal('contactModal')">&times;</button>
             <h2>Lass uns quatschen!</h2>
             <p>Du hast Fragen, Feedback oder möchtest ein Projekt besprechen? Melde dich einfach direkt per E-Mail bei mir.</p>
-            
+
             <div class="email-box">
                 <span class="notice-badge">Business & Booking</span><br>
-                <a href="mailto:therealgeoyt@outlook.de" class="email-link">therealgeoyt@outlook.de</a>
+                <a href="mailto:<?= e($config['email']) ?>" class="email-link"><?= e($config['email']) ?></a>
             </div>
-            
+
             <p style="font-size: 0.9rem; color: var(--text-muted); text-align: center;">
                 💡 <strong>Auftrag schneiden?</strong> Schreib mir deine Vorstellungen, Rohmaterial-Details und Deadlines einfach direkt in die Mail!
             </p>
@@ -563,10 +617,10 @@
             <button class="close-modal" onclick="closeModal('legalModal')">&times;</button>
             <h2>Kontakt</h2>
             <p><strong>Direkter Kontakt:</strong><br>
-                E-Mail: therealgeoyt@outlook.de<br>
+                E-Mail: <?= e($config['email']) ?><br>
             </p>
             <p><strong>Verantwortlich für den Inhalt:</strong><br>
-                Georg Wamser<br>
+                <?= e($config['owner']) ?><br>
             </p>
         </div>
     </div>
@@ -628,6 +682,13 @@
             function setCookieChoice(choice) {
                 cookieBox.classList.remove("show");
                 localStorage.setItem("cookieBoxChoice", choice);
+
+                const body = new URLSearchParams({ cookie_choice: choice });
+                fetch(window.location.href, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: body.toString()
+                }).catch(() => {});
             }
 
             btnAll.addEventListener("click", () => setCookieChoice("all"));
